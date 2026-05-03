@@ -1,0 +1,17 @@
+{
+  "name": "Telc B1 Redemittel Karten",
+  "short_name": "Telc B1",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "description": "Interaktive Karten für Telc B1 Sprechen Teil 2",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

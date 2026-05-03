@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Telc B1 Karten" />
+
+  <link rel="manifest" href="manifest.json" />
+
+  <title>Telc B1 Karten</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(145deg, #dbeafe, #1e3a8a);
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    header {
+      color: white;
+      padding: 8px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .card-container {
+      perspective: 1000px;
+      width: 100%;
+    }
+
+    .card {
+      width: 100%;
+      height: min(48vh, 360px);
+      min-height: 280px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s;
+      cursor: pointer;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .side {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.26);
+      padding: 28px;
+    }
+
+    .front {
+      background: rgba(255,255,255,0.96);
+    }
+
+    .back {
+      background: #0f172a;
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .label {
+      font-size: 13px;
+      opacity: 0.55;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    .phrase {
+      font-size: clamp(25px, 7vw, 36px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hint {
+      margin-top: 20px;
+      font-size: 13px;
+      opacity: 0.5;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      padding: 15px 14px;
+      border-radius: 18px;
+      background: white;
+      color: #1e3a8a;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .speak {
+      margin-top: 24px;
+      background: #dbeafe;
+      color: #0f172a;
+      min-width: 170px;
+    }
+
+    .counter {
+      color: white;
+      font-size: 15px;
+      opacity: 0.95;
+      font-weight: bold;
+    }
+
+    .install-info {
+      color: white;
+      font-size: 12px;
+      opacity: 0.75;
+      line-height: 1.35;
+      padding: 0 12px 10px;
+    }
+
+    @media (max-height: 680px) {
+      .app {
+        gap: 10px;
+      }
+      .card {
+        height: 42vh;
+        min-height: 230px;
+      }
+      .phrase {
+        font-size: clamp(22px, 6vw, 30px);
+      }
+      button {
+        padding: 12px;
+      }
+      .hint, .install-info {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <h1>Telc B1 Karten</h1>
+      <div class="subtitle">Sprechen Teil 2 · Redemittel</div>
+    </header>
+
+    <section class="card-container">
+      <div class="card" id="card">
+        <div class="side front">
+          <div class="label">Russisch</div>
+          <div class="phrase" id="ruText"></div>
+          <div class="hint">Tippe auf die Karte</div>
+        </div>
+
+        <div class="side back">
+          <div class="label">Deutsch</div>
+          <div class="phrase" id="deText"></div>
+          <button class="speak" onclick="speakGerman(event)">🔊 Anhören</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button onclick="prevCard()">← Zurück</button>
+      <button onclick="nextCard()">Weiter →</button>
+      <button onclick="flipCard()">Umdrehen</button>
+      <button onclick="shuffleCards()">Mischen</button>
+    </section>
+
+    <div class="counter" id="counter"></div>
+    <div class="install-info">
+      Für Handy: über GitHub Pages/Netlify öffnen → Teilen → „Zum Home-Bildschirm“.
+    </div>
+  </main>
+
+  <script>
+    const cards = [
+      { ru: "Я думаю, что …", de: "Ich denke, dass …" },
+      { ru: "Я считаю, что …", de: "Ich finde, dass …" },
+      { ru: "По моему мнению …", de: "Meiner Meinung nach …" },
+      { ru: "Для меня важно, чтобы …", de: "Für mich ist es wichtig, dass …" },
+
+      { ru: "Да, это верно.", de: "Ja, das stimmt." },
+      { ru: "Ты прав / права.", de: "Da hast du recht." },
+      { ru: "Я тоже так думаю.", de: "Ich bin auch dieser Meinung." },
+
+      { ru: "Я не совсем с тобой согласен / согласна.", de: "Ich bin nicht ganz deiner Meinung." },
+      { ru: "Я вижу это иначе.", de: "Ich sehe das anders." },
+      { ru: "Мне это не очень нравится, потому что …", de: "Ich finde das nicht so gut, weil …" },
+
+      { ru: "Мы могли бы …", de: "Wir könnten …" },
+      { ru: "Как насчёт …?", de: "Wie wäre es mit …?" },
+      { ru: "Я предлагаю, чтобы …", de: "Ich schlage vor, dass …" },
+
+      { ru: "Это хорошая идея.", de: "Das ist eine gute Idee." },
+      { ru: "Звучит хорошо.", de: "Das klingt gut." },
+      { ru: "Я согласен / согласна.", de: "Ich bin einverstanden." },
+
+      { ru: "Может, лучше …", de: "Vielleicht lieber …" },
+      { ru: "У меня есть другая идея.", de: "Ich habe eine andere Idee." },
+
+      { ru: "Что ты думаешь?", de: "Was meinst du?" },
+      { ru: "Что ты об этом думаешь?", de: "Was denkst du darüber?" },
+      { ru: "У тебя есть другая идея?", de: "Hast du eine andere Idee?" },
+
+      { ru: "Когда мы это сделаем?", de: "Wann machen wir das?" },
+      { ru: "Где мы встретимся?", de: "Wo treffen wir uns?" },
+      { ru: "Во сколько?", de: "Um wie viel Uhr?" },
+
+      { ru: "Может, мы можем …", de: "Vielleicht können wir …" },
+      { ru: "Мы также можем …", de: "Wir können auch …" },
+      { ru: "Давай сделаем так.", de: "Lass uns das so machen." }
+    ];
+
+    let currentIndex = 0;
+
+    const card = document.getElementById("card");
+    const ruText = document.getElementById("ruText");
+    const deText = document.getElementById("deText");
+    const counter = document.getElementById("counter");
+
+    function renderCard() {
+      card.classList.remove("flipped");
+      ruText.textContent = cards[currentIndex].ru;
+      deText.textContent = cards[currentIndex].de;
+      counter.textContent = `${currentIndex + 1} / ${cards.length}`;
+    }
+
+    function flipCard() {
+      card.classList.toggle("flipped");
+    }
+
+    card.addEventListener("click", flipCard);
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % cards.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function speakGerman(event) {
+      event.stopPropagation();
+
+      const text = cards[currentIndex].de;
+      const utterance = new SpeechSynthesisUtterance(text);
+
+      utterance.lang = "de-DE";
+      utterance.rate = 0.82;
+      utterance.pitch = 1;
+
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    renderCard();
+  </script>
+</body>
+</html>
